@@ -1,0 +1,1 @@
+const streamUrl = "https://stm2.xcast.com.br:10042/stream"; // Substitua pela sua URL

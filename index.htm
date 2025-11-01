@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tv e Radio Huntter Web - Serviços de Streaming</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e configurações básicas */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --verde: #2ecc71;
+            --lilás: #9b59b6;
+            --preto: #2c3e50;
+            --branco: #ffffff;
+            --cinza-claro: #f8f9fa;
+        }
+        
+        body {
+            background-color: var(--cinza-claro);
+            color: var(--preto);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Banner */
+        .banner-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--preto);
+        }
+        
+        .banner {
+            width: 100%;
+            height: 100%;
+            background-image: url('https://i.postimg.cc/j5LMtwBX/RADIO-E-TV-HUNTTER-WEB-1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.7) 0%, rgba(155, 89, 182, 0.7) 100%);
+        }
+        
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            color: var(--branco);
+            text-align: center;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .banner-content h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .banner-content p {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Header */
+        header {
+            background-color: var(--preto);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            color: var(--branco);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: var(--lilás);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav ul li a {
+            color: var(--branco);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--lilás);
+        }
+        
+        /* Player de Streaming */
+        .player-section {
+            background: linear-gradient(135deg, var(--lilás) 0%, var(--preto) 100%);
+            padding: 40px 0;
+            color: var(--branco);
+        }
+        
+        .player-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .player-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .player-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--verde);
+        }
+        
+        .player-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .player-controls {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .player-btn {
+            background-color: var(--verde);
+            color: var(--branco);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 15px;
+        }
+        
+        .player-btn:hover {
+            background-color: #27ae60;
+            transform: scale(1.05);
+        }
+        
+        .player-btn.stop {
+            background-color: #e74c3c;
+        }
+        
+        .player-btn.stop:hover {
+            background-color: #c0392b;
+        }
+        
+        .stream-info {
+            flex-grow: 1;
+        }
+        
+        .stream-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .stream-status {
+            font-size: 0.9rem;
+            color: #ddd;
+        }
+        
+        .admin-info {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .volume-icon {
+            margin-right: 10px;
+            color: var(--verde);
+        }
+        
+        .volume-slider {
+            flex-grow: 1;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--verde);
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--preto) 0%, var(--lilás) 100%);
+            color: var(--branco);
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .btn-whatsapp {
+            display: inline-block;
+            background-color: var(--verde);
+            color: var(--branco);
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+        
+        /* Serviços */
+        .servicos {
+            padding: 80px 0;
+            background-color: var(--branco);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--preto);
+            margin-bottom: 15px;
+        }
+        
+        .section-title p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .servicos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .servico-card {
+            background-color: var(--cinza-claro);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .servico-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .servico-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--lilás);
+        }
+        
+        .servico-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--preto);
+        }
+        
+        .servico-card p {
+            color: #666;
+        }
+        
+        /* Vantagens */
+        .vantagens {
+            padding: 80px 0;
+            background-color: var(--preto);
+            color: var(--branco);
+        }
+        
+        .vantagens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .vantagem-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .vantagem-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--verde);
+        }
+        
+        .vantagem-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        /* CTA */
+        .cta {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--lilás) 0%, var(--verde) 100%);
+            color: var(--branco);
+            text-align: center;
+        }
+        
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .cta p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--preto);
+            color: var(--branco);
+            padding: 50px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--lilás);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column ul li a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--verde);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #999;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .banner-container {
+                height: 300px;
+            }
+            
+            .banner-content h1 {
+                font-size: 2.2rem;
+            }
+            
+            .banner-content p {
+                font-size: 1.1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0 10px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .player-container {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .banner-container {
+                height: 250px;
+            }
+            
+            .banner-content h1 {
+                font-size: 1.8rem;
+            }
+            
+            .banner-content p {
+                font-size: 1rem;
+            }
+            
+            .player-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .player-btn {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Banner -->
+    <div class="banner-container">
+        <div class="banner">
+            <div class="banner-content">
+                <h1>Tv e Radio Huntter Web</h1>
+                <p>Serviços premium de streaming com a melhor qualidade do mercado</p>
+                <!-- Botão removido conforme solicitado -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Tv e Radio <span>Huntter Web</span></div>
+                <nav>
+                    <ul>
+                        <li><a href="#inicio">Início</a></li>
+                        <li><a href="#servicos">Serviços</a></li>
+                        <li><a href="#vantagens">Vantagens</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Player de Streaming -->
+    <section class="player-section">
+        <div class="container">
+            <div class="player-container">
+                <div class="player-header">
+                    <div class="player-icon">
+                        <i class="fas fa-broadcast-tower"></i>
+                    </div>
+                    <div class="player-title">Rádio Huntter Web</div>
+                </div>
+                
+                <div class="player-controls">
+                    <button class="player-btn" id="playBtn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="player-btn stop" id="stopBtn">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                    
+                    <div class="stream-info">
+                        <div class="stream-title" id="streamTitle">Rádio Huntter Web</div>
+                        <div class="stream-status" id="streamStatus">Pronto para tocar</div>
+                    </div>
+                </div>
+                
+                <div class="admin-info">
+                    <i class="fas fa-info-circle"></i> Player configurado pela equipe Huntter Web
+                </div>
+                
+                <div class="volume-control">
+                    <div class="volume-icon">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="80">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="container">
+            <h1>Serviços Premium de TV e Rádio Online</h1>
+            <p>Desfrute da melhor experiência em streaming com qualidade excepcional e uma vasta seleção de canais e estações de rádio.</p>
+            <a href="https://wa.me/5598999810660" class="btn-whatsapp" target="_blank">
+                Fale Conosco no WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <!-- Serviços -->
+    <section class="servicos" id="servicos">
+        <div class="container">
+            <div class="section-title">
+                <h2>Nossos Serviços</h2>
+                <p>Oferecemos soluções completas para suas necessidades de entretenimento digital</p>
+            </div>
+            <div class="servicos-grid">
+                <div class="servico-card">
+                    <div class="servico-icon">📺</div>
+                    <h3>TV Online</h3>
+                    <p>Acesso a milhares de canais de TV de todo o mundo, incluindo esportes, filmes, notícias e entretenimento.</p>
+                </div>
+                <div class="servico-card">
+                    <div class="servico-icon">📻</div>
+                    <h3>Rádio Digital</h3>
+                    <p>Ouça suas estações de rádio favoritas de qualquer lugar, com qualidade de áudio superior.</p>
+                </div>
+                <div class="servico-card">
+                    <div class="servico-icon">📱</div>
+                    <h3>Multiplataforma</h3>
+                    <p>Acesse nossos serviços em qualquer dispositivo: smartphone, tablet, computador ou smart TV.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vantagens -->
+    <section class="vantagens" id="vantagens">
+        <div class="container">
+            <div class="section-title">
+                <h2>Por que Escolher a Huntter Web?</h2>
+                <p>Descubra as vantagens exclusivas dos nossos serviços</p>
+            </div>
+            <div class="vantagens-grid">
+                <div class="vantagem-item">
+                    <div class="vantagem-icon">⚡</div>
+                    <h3>Alta Velocidade</h3>
+                    <p>Streaming sem travamentos com a melhor qualidade disponível.</p>
+                </div>
+                <div class="vantagem-item">
+                    <div class="vantagem-icon">🔒</div>
+                    <h3>Segurança</h3>
+                    <p>Serviço protegido e estável para sua tranquilidade.</p>
+                </div>
+                <div class="vantagem-item">
+                    <div class="vantagem-icon">👨‍💻</div>
+                    <h3>Suporte 24/7</h3>
+                    <p>Equipe especializada disponível para ajudar quando precisar.</p>
+                </div>
+                <div class="vantagem-item">
+                    <div class="vantagem-icon">💰</div>
+                    <h3>Melhor Custo-Benefício</h3>
+                    <p>Serviço premium por um preço acessível.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="contato">
+        <div class="container">
+            <h2>Pronto para Começar?</h2>
+            <p>Entre em contato conosco agora mesmo e descubra como podemos transformar sua experiência de entretenimento.</p>
+            <a href="https://wa.me/5598999810660" class="btn-whatsapp" target="_blank">
+                Fale Conosco no WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Tv e Radio Huntter Web</h3>
+                    <p>Oferecemos os melhores serviços de streaming de TV e rádio online com qualidade e estabilidade.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="#inicio">Início</a></li>
+                        <li><a href="#servicos">Serviços</a></li>
+                        <li><a href="#vantagens">Vantagens</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contato</h3>
+                    <ul>
+                        <li><a href="https://wa.me/5598999810660" target="_blank">WhatsApp</a></li>
+                        <li><a href="mailto:contato@huntterweb.com">E-mail</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Tv e Radio Huntter Web. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Adicione seu número de WhatsApp no formato 5511999999999 (sem +, espaços ou parênteses)
+        const whatsappNumber = "5598999810660";
+        
+        // Atualiza todos os links do WhatsApp
+        document.querySelectorAll('.btn-whatsapp, .footer-column a[href*="wa.me"]').forEach(link => {
+            link.href = `https://wa.me/${5598999810660}`;
+        });
+        
+        // Player de Streaming
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const streamTitle = document.getElementById('streamTitle');
+        const streamStatus = document.getElementById('streamStatus');
+        const volumeSlider = document.getElementById('volumeSlider');
+        
+        let audioPlayer = null;
+        let isPlaying = false;
+        
+        // URL DO STREAM - ALTERE AQUI COM SUA URL
+        const streamUrl = "https://stm2.xcast.com.br:10042/stream"; // Substitua pela sua URL
+        
+        // Função para tocar o stream
+        function playStream() {
+            // Parar player atual se estiver tocando
+            if (audioPlayer) {
+                audioPlayer.pause();
+                audioPlayer = null;
+            }
+            
+            // Criar novo player de áudio
+            audioPlayer = new Audio(streamUrl);
+            audioPlayer.volume = volumeSlider.value / 100;
+            audioPlayer.preload = 'none';
+            
+            audioPlayer.addEventListener('loadeddata', function() {
+                streamStatus.textContent = "Carregando...";
+            });
+            
+            audioPlayer.addEventListener('canplay', function() {
+                streamStatus.textContent = "Tocando agora";
+            });
+            
+            audioPlayer.addEventListener('error', function() {
+                streamStatus.textContent = "Erro ao carregar o stream";
+                isPlaying = false;
+                updatePlayButton();
+            });
+            
+            audioPlayer.addEventListener('ended', function() {
+                isPlaying = false;
+                updatePlayButton();
+                streamStatus.textContent = "Stream finalizado";
+            });
+            
+            // Tentar reproduzir
+            audioPlayer.play().then(() => {
+                isPlaying = true;
+                updatePlayButton();
+                streamStatus.textContent = "Tocando agora";
+            }).catch(error => {
+                console.error("Erro ao reproduzir:", error);
+                streamStatus.textContent = "Erro ao reproduzir o stream";
+            });
+        }
+        
+        // Função para parar o stream
+        function stopStream() {
+            if (audioPlayer) {
+                audioPlayer.pause();
+                audioPlayer = null;
+            }
+            isPlaying = false;
+            updatePlayButton();
+            streamStatus.textContent = "Stream parado";
+        }
+        
+        // Atualizar aparência do botão de play/pause
+        function updatePlayButton() {
+            if (isPlaying) {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                playBtn.style.backgroundColor = '#e67e22';
+            } else {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                playBtn.style.backgroundColor = '';
+            }
+        }
+        
+        // Event listeners
+        playBtn.addEventListener('click', function() {
+            if (isPlaying) {
+                stopStream();
+            } else {
+                playStream();
+            }
+        });
+        
+        stopBtn.addEventListener('click', stopStream);
+        
+        volumeSlider.addEventListener('input', function() {
+            if (audioPlayer) {
+                audioPlayer.volume = volumeSlider.value / 100;
+            }
+        });
+    </script>
+</body>
+</html>
